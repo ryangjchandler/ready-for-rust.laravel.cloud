@@ -1,11 +1,13 @@
 mod inspire;
 mod sync_packages;
 
+use laravel::prelude::*;
 use laravel::schedule::{self, Schedule};
-
-use crate::jobs::SyncPackages;
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
-    schedule.job(SyncPackages { fresh: false }).every_two_hours();
+    schedule
+        .command("packages:sync")
+        .every_two_hours()
+        .without_overlapping_for(1.hours());
 }

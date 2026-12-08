@@ -1,34 +1,43 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Ready for Laravel Rust
 
-## About Laravel
+A directory of packages built for [Laravel Rust](https://laravel.com/rust).
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+The site finds every crate on [crates.io](https://crates.io) that depends on `laravel-rust`, tags it by what it does, and makes the list searchable. A scheduled job refreshes the index every two hours.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+The site itself is a Laravel Rust app, with React, Inertia and server-side rendering.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Running locally
 
-## Learning Laravel
+You need Rust, Node.js and PostgreSQL.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+```bash
+cp .env.example .env    # then set the DB_* values
+npm install
+cargo run -- migrate
+cargo run -- packages:sync   # pulls crates from crates.io, takes a few minutes
+npm run dev
+```
 
-## Code of Conduct
+Pass `--fresh` to `packages:sync` to fetch every crate again and redo all tags.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The Open Graph image lives in `resources/og/og-image.html`. Run `npm run og-image` to regenerate `public/og-image.png` after changing it.
 
-## Security Vulnerabilities
+## Contributing
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+Issues and pull requests are welcome. Missing a crate, or one is tagged wrong? Open an issue.
+
+Tags are assigned from a list of terms in `src/support/tags.rs`. To add a tag or tune what it matches, edit that list and run `cargo run -- packages:sync --fresh` to see the result.
+
+Before opening a pull request, make sure these pass:
+
+```bash
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+npm run types:check
+npm run check
+```
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT. See [LICENSE.md](LICENSE.md).
