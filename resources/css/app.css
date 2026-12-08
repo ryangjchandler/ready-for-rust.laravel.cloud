@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+@theme {
+    --font-sans:
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+    code,
+    .font-mono {
+        font-variant-ligatures: none;
+    }
+}
+
+/* Shows the current rows as placeholders while the next page loads, so the list keeps its size... */
+@layer components {
+    .skeleton {
+        @apply pointer-events-none animate-pulse select-none;
+    }
+
+    .skeleton :where(li a, li span) {
+        @apply rounded bg-black/8! text-transparent! no-underline decoration-transparent! dark:bg-white/10!;
+        box-decoration-break: clone;
+    }
+
+    .skeleton :where(li span span) {
+        @apply bg-transparent!;
+    }
+}
