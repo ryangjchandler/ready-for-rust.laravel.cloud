@@ -11,7 +11,7 @@ The site itself is a Laravel Rust app, with React, Inertia and server-side rende
 You need Rust, Node.js and PostgreSQL.
 
 ```bash
-cp .env.example .env    # then set the DB_* values
+cp .env.example .env    # then set the DB_* values and SEARCH_ENGINE=lexicon
 npm install
 cargo run -- migrate
 cargo run -- packages:sync   # pulls crates from crates.io, takes a few minutes
@@ -19,6 +19,8 @@ npm run dev
 ```
 
 Pass `--fresh` to `packages:sync` to fetch every crate again and redo all tags.
+
+Search runs on [Lexicon](https://github.com/ryangjchandler/laravel-lexicon), which keeps its index on the default storage disk. `packages:sync` keeps the index up to date. To rebuild it from the database, run `cargo run -- search:import Package`.
 
 The Open Graph image lives in `resources/og/og-image.html`. Run `npm run og-image` to regenerate `public/og-image.png` after changing it.
 

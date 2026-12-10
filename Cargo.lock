@@ -2086,6 +2086,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "laravel-lexicon"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8ea7d171d94f22e6969d2a23e73c81467b6c58d316648122294702cb2a5d1b1"
+dependencies = [
+ "laravel-rust",
+ "lz4_flex",
+ "serde",
+ "serde_json",
+ "tokio",
+ "ulid",
+]
+
+[[package]]
 name = "laravel-rust"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2758,6 +2772,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
+name = "lz4_flex"
+version = "0.11.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "13591d77a9b6d941f7e6fcade7f9dfd9e801308752bde50c0a9bb5852778c22c"
+
+[[package]]
 name = "mail-builder"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3226,6 +3246,7 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 name = "ready-for-rust"
 version = "0.1.0"
 dependencies = [
+ "laravel-lexicon",
  "laravel-rust",
  "mimalloc",
  "serde",

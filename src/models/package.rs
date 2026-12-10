@@ -1,15 +1,19 @@
 use laravel::db::Json;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::search::Searchable;
 use laravel::time::Timestamp;
 
-#[model]
+#[model(searchable)]
 pub struct Package {
     pub id: i64,
+    #[search(weight = 3, sortable)]
     pub name: String,
     #[default]
+    #[search]
     pub description: String,
     #[default]
     #[serde(skip)]
+    #[search(weight = 2)]
     pub keywords: String,
     #[default]
     pub tags: Json<Vec<String>>,
@@ -21,14 +25,18 @@ pub struct Package {
     pub documentation: Option<String>,
     pub publisher: Option<String>,
     #[default]
+    #[search(sortable)]
     pub downloads: i64,
     #[default]
     pub recent_downloads: i64,
     pub first_published_at: Timestamp,
+    #[search(sortable)]
     pub last_published_at: Timestamp,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+impl Searchable for Package {}
 
 #[factory(Package)]
 pub struct PackageFactory;

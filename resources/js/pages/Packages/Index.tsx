@@ -51,6 +51,7 @@ interface Props {
 }
 
 const sorts = [
+    { value: 'relevance', label: 'Best match' },
     { value: 'downloads', label: 'Popular' },
     { value: 'recent', label: 'Recent' },
     { value: 'name', label: 'A–Z' },
@@ -74,13 +75,17 @@ function formatTime(value: string): string {
 
 const numbers = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
+function defaultSort(filters: Filters): string {
+    return filters.q.trim() ? 'relevance' : 'downloads';
+}
+
 function href(filters: Filters, changes: Partial<Filters>): string {
     const merged = { ...filters, ...changes };
     const params = new URLSearchParams();
 
     if (merged.q) params.set('q', merged.q);
     if (merged.tag) params.set('tag', merged.tag);
-    if (merged.sort && merged.sort !== 'downloads') params.set('sort', merged.sort);
+    if (merged.sort && merged.sort !== defaultSort(merged)) params.set('sort', merged.sort);
 
     const query = params.toString();
 
@@ -228,26 +233,28 @@ export default function Index({ packages, tags, total, synced_at, filters }: Pro
                                 aria-label="Sort packages"
                                 className="inline-flex rounded-lg bg-black/5 p-0.5 text-sm dark:bg-white/10"
                             >
-                                {sorts.map((sort) => {
-                                    const active = (filters.sort ?? 'downloads') === sort.value;
+                                {sorts
+                                    .filter((sort) => sort.value !== 'relevance' || filters.q.trim())
+                                    .map((sort) => {
+                                        const active = (filters.sort ?? defaultSort(filters)) === sort.value;
 
-                                    return (
-                                        <Link
-                                            key={sort.value}
-                                            href={href(filters, { sort: sort.value })}
-                                            preserveState
-                                            preserveScroll
-                                            aria-current={active ? 'true' : undefined}
-                                            className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                                                active
-                                                    ? 'bg-white text-[#1b1b18] shadow-sm dark:bg-[#161615] dark:text-[#EDEDEC]'
-                                                    : 'text-[#706f6c] hover:text-[#1b1b18] dark:text-[#A1A09A] dark:hover:text-[#EDEDEC]'
-                                            }`}
-                                        >
-                                            {sort.label}
-                                        </Link>
-                                    );
-                                })}
+                                        return (
+                                            <Link
+                                                key={sort.value}
+                                                href={href(filters, { sort: sort.value })}
+                                                preserveState
+                                                preserveScroll
+                                                aria-current={active ? 'true' : undefined}
+                                                className={`rounded-md px-3 py-1 font-medium transition-colors ${
+                                                    active
+                                                        ? 'bg-white text-[#1b1b18] shadow-sm dark:bg-[#161615] dark:text-[#EDEDEC]'
+                                                        : 'text-[#706f6c] hover:text-[#1b1b18] dark:text-[#A1A09A] dark:hover:text-[#EDEDEC]'
+                                                }`}
+                                            >
+                                                {sort.label}
+                                            </Link>
+                                        );
+                                    })}
                             </nav>
                         </div>
 

@@ -5,8 +5,8 @@ use laravel::http::client::{self, PendingRequest};
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::queue::{Queueable, job};
-use laravel::task;
 use laravel::time::Timestamp;
+use laravel::{search, task};
 use serde::Deserialize;
 
 use crate::models::Package;
@@ -56,7 +56,14 @@ impl SyncPackages {
         }
 
         let names: Vec<&str> = dependents.iter().map(|dependent| dependent.name.as_str()).collect();
-        Package::query().filter(Package::name.is_not_in(names)).delete().await?;
+        let stale = Package::query()
+            .filter(Package::name.is_not_in(names))
+            .pluck(Package::id)
+            .await?;
+        Package::destroy(stale).await?;
+
+        // Refreshed download counts are bulk updates, which don't sync the search index...
+        search::sync(Package::query()).await?;
 
         Ok(())
     }

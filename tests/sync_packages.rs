@@ -2,7 +2,14 @@ use app::jobs::SyncPackages;
 use app::models::Package;
 use laravel::http::client;
 use laravel::model::create;
+use laravel::storage;
 use laravel::testing::prelude::*;
+
+fn app_on_lexicon() -> Application {
+    app::testing::configure()
+        .with_envs([("SEARCH_ENGINE", "lexicon")])
+        .create()
+}
 
 fn details(name: &str, version: &str, description: &str, keywords: &[&str]) -> serde_json::Value {
     json!({
@@ -100,6 +107,42 @@ async fn syncing_an_unchanged_crate_only_refreshes_its_downloads(_app: Applicati
     assert_eq!(package.downloads, 900);
     assert_eq!(package.description, "Kept");
     http.assert_sent_count(2);
+
+    Ok(())
+}
+
+#[laravel::test(app = app_on_lexicon)]
+async fn syncing_keeps_the_search_index_in_step(_app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+
+    let pdf = create!(Package::factory() { name: "laravel-pdf", version: "0.3.0", downloads: 5 }).await?;
+    let excel = create!(Package::factory() { name: "laravel-excel", version: "1.0.0", downloads: 100 }).await?;
+    create!(Package::factory() { name: "laravel-abandoned" }).await?;
+
+    let _http = client::fake()
+        .with(
+            "crates.io/api/v1/crates/laravel-rust/reverse_dependencies*",
+            json!({
+                "dependencies": [
+                    { "version_id": 1, "req": "^0.3", "kind": "normal" },
+                    { "version_id": 2, "req": "^0.3", "kind": "normal" },
+                ],
+                "versions": [{ "id": 1, "crate": "laravel-pdf" }, { "id": 2, "crate": "laravel-excel" }],
+                "meta": { "total": 2 },
+            }),
+        )
+        .with(
+            "crates.io/api/v1/crates?*",
+            json!({ "crates": [
+                { "name": "laravel-pdf", "newest_version": "0.3.0", "downloads": 900, "recent_downloads": null },
+                { "name": "laravel-excel", "newest_version": "1.0.0", "downloads": 100, "recent_downloads": null },
+            ] }),
+        );
+
+    SyncPackages { fresh: false }.dispatch_sync().await?;
+
+    let keys = Package::search("").order_by(Package::downloads.desc()).keys().await?;
+    assert_eq!(keys, [pdf.id, excel.id]);
 
     Ok(())
 }

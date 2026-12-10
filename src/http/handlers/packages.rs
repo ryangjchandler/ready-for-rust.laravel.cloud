@@ -25,24 +25,28 @@ struct TagCount {
 }
 
 pub async fn index(Query(filters): Query<PackageFilters>) -> laravel::Result<Page> {
-    let mut query = Package::query();
-
-    for term in filters.q.split_whitespace() {
-        query = query.filter(
-            Package::name.contains(term) | Package::description.contains(term) | Package::keywords.contains(term),
-        );
-    }
-
-    let tag = filters.tag.as_deref().and_then(tags::find);
-    let query = query.when_some(tag, |query, tag| query.filter(Package::tags.json_contains(tag.slug)));
-    let query = match filters.sort.as_deref() {
-        Some("recent") => query.order_by(Package::last_published_at.desc()),
-        Some("name") => query.order_by(Package::name.asc()),
-        _ => query.order_by(Package::downloads.desc()),
+    let tagged = match filters.tag.as_deref().and_then(tags::find) {
+        Some(tag) => Some(
+            Package::query()
+                .filter(Package::tags.json_contains(tag.slug))
+                .pluck(Package::id)
+                .await?,
+        ),
+        None => None,
+    };
+    let order = match filters.sort.as_deref() {
+        Some("recent") => Some(Package::last_published_at.desc()),
+        Some("name") => Some(Package::name.asc()),
+        Some("downloads") => Some(Package::downloads.desc()),
+        _ if filters.q.trim().is_empty() => Some(Package::downloads.desc()),
+        _ => None,
     };
 
-    let packages = query
-        .order_by(Package::id.asc())
+    let packages = Package::search(&filters.q)
+        .when_some(tagged, |search, ids| search.filter(Package::id.is_in(ids)))
+        .when_some(order, |search, order| {
+            search.order_by(order).order_by(Package::id.asc())
+        })
         .paginate(25)
         .await?
         .with_query_string()
