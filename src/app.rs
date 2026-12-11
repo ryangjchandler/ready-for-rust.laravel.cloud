@@ -1,9 +1,11 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
+use laravel_lexicon::Dashboard;
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::models::User;
 use crate::routes;
+use crate::services::DashboardPassword;
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
@@ -13,6 +15,9 @@ pub fn configure() -> ApplicationBuilder {
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(|providers| {
             providers.add(laravel_lexicon::LexiconServiceProvider);
+        })
+        .with_services(|app| {
+            app.instance(Dashboard::gate(DashboardPassword));
         })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();

@@ -20,7 +20,7 @@ npm run dev
 
 Pass `--fresh` to `packages:sync` to fetch every crate again and redo all tags.
 
-Search runs on [Lexicon](https://github.com/ryangjchandler/laravel-lexicon), which keeps its index on the default storage disk. `packages:sync` keeps the index up to date. To rebuild it from the database, run `cargo run -- search:import Package`.
+Search runs on [Lexicon](https://github.com/ryangjchandler/laravel-lexicon), which keeps its index on the default storage disk. `packages:sync` keeps the index up to date. To rebuild it from the database, run `cargo run -- search:import Package`. Lexicon's dashboard lives at `/lexicon`. It's open locally, and elsewhere it asks for the password in `LEXICON_DASHBOARD_PASSWORD`.
 
 The Open Graph image lives in `resources/og/og-image.html`. Run `npm run og-image` to regenerate `public/og-image.png` after changing it.
 

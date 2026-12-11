@@ -2087,9 +2087,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-lexicon"
-version = "0.2.1"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8ea7d171d94f22e6969d2a23e73c81467b6c58d316648122294702cb2a5d1b1"
+checksum = "1645b4445931d3da7c189fabe54a44c8475f69161e0d76401cfa9a28d4988609"
 dependencies = [
  "laravel-rust",
  "lz4_flex",
@@ -3246,11 +3246,13 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 name = "ready-for-rust"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "laravel-lexicon",
  "laravel-rust",
  "mimalloc",
  "serde",
  "serde_json",
+ "subtle",
  "thiserror",
  "tokio",
  "tracing",
